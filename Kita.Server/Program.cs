@@ -240,4 +240,13 @@ else
     app.UseHsts();
 }
 
+app.MapGet("/api/version", () =>
+{
+    return Results.Ok(new
+    {
+        Version = "release-002"
+    });
+})
+.AllowAnonymous();
+
 app.Run();
