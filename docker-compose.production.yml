@@ -1,0 +1,12 @@
+services:
+  backend:
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+
+  frontend:
+    ports: !override
+      - "127.0.0.1:8083:80"
+
+  db:
+    ports: !override
+      - "127.0.0.1:1437:1433"
