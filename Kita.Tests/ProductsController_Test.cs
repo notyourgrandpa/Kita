@@ -1,3 +1,4 @@
+using Kita.Application.Common.Interfaces;
 using Kita.Application.DTOs;
 using Kita.Application.Products.Queries;
 using Kita.Application.Services;
@@ -18,7 +19,10 @@ public class ProductsController_Test
     {
         var options = new DbContextOptionsBuilder<ApplicationDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options;
-        using var context = new ApplicationDbContext(options);
+        var auditActorProvider = Mock.Of<IAuditActorProvider>(
+            x => x.ActorId == "test-actor");
+
+        using var context = new ApplicationDbContext(options, auditActorProvider);
         context.Add(new Product
         {
             Id = 1,
