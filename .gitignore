@@ -18,3 +18,4 @@ Kita.Server/appsettings.json
 **/keys/
 *.pem
 *.key
+kita-release-*.tar

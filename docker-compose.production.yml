@@ -1,12 +1,52 @@
 services:
+  db:
+    ports: !override
+      - "127.0.0.1:1437:1433"
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  migrate:
+    environment:
+      ConnectionStrings__DefaultConnection: "Server=db,1433;Database=Kita;User Id=sa;Password=${DB_SA_PASSWORD};TrustServerCertificate=True"
+    command:
+      - "--connection"
+      - "Server=db,1433;Database=Kita;User Id=sa;Password=${DB_SA_PASSWORD};TrustServerCertificate=True"
+    depends_on:
+      db-health:
+        condition: service_completed_successfully
+    restart: "no"
+
   backend:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
+      RunningInDocker: "true"
+      AllowedCORS: "${ALLOWED_CORS_ORIGIN}"
+      DataProtection__KeysPath: "/app/keys"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    volumes:
+      - dataprotection_keys:/app/keys
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
   frontend:
     ports: !override
       - "127.0.0.1:8083:80"
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
-  db:
-    ports: !override
-      - "127.0.0.1:1437:1433"
+volumes:
+  dataprotection_keys:
