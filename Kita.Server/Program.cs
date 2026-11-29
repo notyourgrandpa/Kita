@@ -56,10 +56,7 @@ builder.Host.UseSerilog((ctx, lc) =>
 });
 
 // Add services to the container.
-builder.Services.AddHealthChecks()
-    .AddCheck("ICMP_01", new ICMPHealthCheck("www.ryadel.com", 100))
-    .AddCheck("ICMP_02", new ICMPHealthCheck("www.google.com", 100))
-    .AddCheck("ICMP_03", new ICMPHealthCheck($"www.{Guid.NewGuid():N}.com", 100));
+builder.Services.AddHealthChecks();
 
 builder.Services.AddControllers(options =>
 {
@@ -239,5 +236,14 @@ else
     app.MapGet("/Error", () => Results.Problem());
     app.UseHsts();
 }
+
+app.MapGet("/api/version", () =>
+{
+    return Results.Ok(new
+    {
+        Version = "release-002"
+    });
+})
+.AllowAnonymous();
 
 app.Run();

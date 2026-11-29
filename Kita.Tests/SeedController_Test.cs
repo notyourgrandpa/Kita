@@ -1,3 +1,4 @@
+using Kita.Application.Common.Interfaces;
 using Kita.Infrastructure.Identity;
 using Kita.Infrastructure.Persistence;
 using Kita.Infrastructure.Services;
@@ -17,7 +18,10 @@ public class SeedController_Test
     {
         var options = new DbContextOptionsBuilder<ApplicationDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options;
-        using var context = new ApplicationDbContext(options);
+        var auditActorProvider = Mock.Of<IAuditActorProvider>(
+            x => x.ActorId == "test-actor");
+
+        using var context = new ApplicationDbContext(options, auditActorProvider);
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(
             new Dictionary<string, string?>
             {
