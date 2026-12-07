@@ -1,0 +1,49 @@
+name: Deploy to production
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Full 40-character commit SHA to deploy"
+        required: true
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, kita-server]
+    defaults:
+      run:
+        working-directory: /home/grandpa/kita
+    env:
+      RELEASE_TAG: ${{ inputs.release_tag }}
+
+    steps:
+      - name: Validate tag
+        run: |
+          if ! echo "$RELEASE_TAG" | grep -Eq '^[0-9a-f]{40}$'; then
+            echo "Invalid tag: must be a 40-character commit SHA"
+            exit 1
+          fi
+
+      - name: Record current version
+        run: |
+          echo "Currently deployed:"
+          cat release.env
+
+      - name: Set new version
+        run: echo "RELEASE_TAG=$RELEASE_TAG" > release.env
+
+      - name: Pull images
+        run: ./compose.sh pull
+
+      - name: Deploy
+        run: ./compose.sh up -d
+
+      - name: Show running containers
+        run: docker ps -a --filter "name=kita-remote" --format "table {{.Names}}\t{{.Image}}\t{{.Status}}"
+
+      - name: Log deployment
+        run: echo "$(date -Is) $RELEASE_TAG by ${{ github.actor }}" >> deploy-history.log
