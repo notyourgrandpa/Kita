@@ -26,7 +26,9 @@ services:
     restart: "no"
 
   db:
-    image: mcr.microsoft.com/mssql/server:2022-latest
+    # SQL Server 2022, build 16.0.4335.5 (Ubuntu 22.04).
+    # Pinned by digest. Change only deliberately, never to an older build.
+    image: mcr.microsoft.com/mssql/server@sha256:aa8b3d8c1fcfbc2613c30c9f47df4cdb83cca7d1af3793809be23d9268dc8aff
 
     environment:
       ACCEPT_EULA: "Y"
