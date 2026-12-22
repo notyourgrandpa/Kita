@@ -46,7 +46,7 @@ export class NavMenuComponent implements OnInit, OnDestroy {
   isLoggedIn = false;
   user: User | null = null;
   activeRoute = '';
-  appTitle = 'GPA';
+  appTitle = 'Kita';
 
   // Responsive breakpoint detection
   isHandset$ = this.breakpointObserver.observe([Breakpoints.Handset, Breakpoints.TabletPortrait])
