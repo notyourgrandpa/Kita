@@ -33,14 +33,14 @@ jobs:
           echo "Currently deployed:"
           cat release.env
 
-      - name: Set new version
-        run: echo "RELEASE_TAG=$RELEASE_TAG" > release.env
-
       - name: Pull images
         run: ./compose.sh pull
 
       - name: Deploy
         run: ./compose.sh up -d
+
+      - name: Set new version
+        run: echo "RELEASE_TAG=$RELEASE_TAG" > release.env
 
       - name: Show running containers
         run: docker ps -a --filter "name=kita-remote" --format "table {{.Names}}\t{{.Image}}\t{{.Status}}"
